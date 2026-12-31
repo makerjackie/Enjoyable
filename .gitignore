@@ -17,3 +17,7 @@ profile
 .DS_Store
 *.helpindex
 *~
+
+# Per-machine build overrides
+local.mk
+local.xcconfig

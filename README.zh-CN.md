@@ -52,6 +52,32 @@ make clean
 sudo xcodebuild -license
 ```
 
+## 本地构建配置覆盖
+
+如果你的电脑需要不同的构建设置，不必修改项目文件。`Makefile` 会读取仓库根目录下
+可选的 `local.mk`，而 `local.mk` 可以让 Xcode 使用 `local.xcconfig`，其中的设置会
+覆盖项目设置。这两个文件都已被 Git 忽略。
+
+例如，Xcode 27 无法按项目设定的 macOS 10.7 部署目标进行构建，并且会因弃用和类型
+转换警告而失败。下面两个文件可以解决这个问题：
+
+```make
+# local.mk
+export DEVELOPER_DIR = /Applications/Xcode.app/Contents/Developer
+export XCODE_XCCONFIG_FILE = $(CURDIR)/local.xcconfig
+```
+
+```
+// local.xcconfig
+MACOSX_DEPLOYMENT_TARGET = 12.0
+WARNING_CFLAGS = $(inherited) -Wno-error=deprecated-declarations -Wno-error=deprecated-implementations -Wno-error=implicit-int-float-conversion
+```
+
+只有当 `xcode-select -p` 指向的不是 Xcode 时，才需要设置 `DEVELOPER_DIR`。
+使用上述设置构建出的应用需要 macOS 12 或更高版本。
+
+这些覆盖只对 `make` 命令生效，对在 Xcode 应用中构建或直接运行 `xcodebuild` 无效。
+
 ## 安装到自己的电脑
 
 git clone https://github.com/jackiexiao/Enjoyable.git

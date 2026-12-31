@@ -86,6 +86,34 @@ If `xcodebuild` says you have not agreed to the Xcode license yet, run:
 sudo xcodebuild -license
 ```
 
+## Local Build Overrides
+
+If your machine needs different build settings, you don't have to edit the
+project. The `Makefile` reads an optional `local.mk` from the repository root,
+and `local.mk` can point Xcode at a `local.xcconfig` file whose settings
+override the project's. Git ignores both files.
+
+For example, Xcode 27 can't build for the project's macOS 10.7 target and fails
+on deprecation and conversion warnings. These two files work around that:
+
+```make
+# local.mk
+export DEVELOPER_DIR = /Applications/Xcode.app/Contents/Developer
+export XCODE_XCCONFIG_FILE = $(CURDIR)/local.xcconfig
+```
+
+```
+// local.xcconfig
+MACOSX_DEPLOYMENT_TARGET = 12.0
+WARNING_CFLAGS = $(inherited) -Wno-error=deprecated-declarations -Wno-error=deprecated-implementations -Wno-error=implicit-int-float-conversion
+```
+
+`DEVELOPER_DIR` is only needed if `xcode-select -p` doesn't point at Xcode.
+With these settings, the app you build requires macOS 12 or later.
+
+The overrides apply only to `make` commands, not to builds from the Xcode app or
+to running `xcodebuild` directly.
+
 ## Installing On Your Mac
 
 Install the current build into `~/Applications`:

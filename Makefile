@@ -1,3 +1,6 @@
+# Optional per-machine overrides (not tracked in git)
+-include local.mk
+
 APP_NAME := Enjoyable
 PROJECT := Enjoyable.xcodeproj
 SCHEME := Enjoyable
