@@ -11,6 +11,7 @@
 #import "NJInputAnalog.h"
 #import "NJInputHat.h"
 #import "NJInputButton.h"
+#import "NJInputTrigger.h"
 #import <IOKit/IOKitLib.h>
 
 static NSString *IdentifierComponent(id value) {
@@ -37,6 +38,7 @@ static NSArray *InputsForElement(IOHIDDeviceRef device, id parent) {
     int buttons = 0;
     int axes = 0;
     int hats = 0;
+    int triggers = 0;
     
     for (CFIndex i = 0; i < CFArrayGetCount(elements); i++) {
         IOHIDElementRef element = (IOHIDElementRef)CFArrayGetValueAtIndex(elements, i);
@@ -54,7 +56,15 @@ static NSArray *InputsForElement(IOHIDDeviceRef device, id parent) {
             continue;
         }
         
-        if (max - min == 1
+        // Some gamepads, such as Xbox controllers, report their triggers
+        // as brake and accelerator pedals.
+        if (usagePage == kHIDPage_Simulation
+            && (usage == kHIDUsage_Sim_Brake
+                || usage == kHIDUsage_Sim_Accelerator)) {
+            input = [[NJInputTrigger alloc] initWithElement:element
+                                                      index:++triggers
+                                                     parent:parent];
+        } else if (max - min == 1
             || usagePage == kHIDPage_Button
             || type == kIOHIDElementTypeInput_Button) {
             input = [[NJInputButton alloc] initWithElement:element
